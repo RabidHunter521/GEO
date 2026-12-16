@@ -15,8 +15,10 @@ from app.services.platform_clients.base import (
 logger = structlog.get_logger()
 
 # Web search keeps answers close to what real ChatGPT users see.
-MODEL_NAME = "gpt-5-mini"
-MODEL_DISPLAY_NAME = "GPT-5 mini"  # named in the client-facing methodology
+# Was gpt-5-mini, which OpenAI shut down on 2026-12-11; gpt-6.1-terra is the
+# replacement OpenAI names on developers.openai.com/api/docs/deprecations.
+MODEL_NAME = "gpt-6.1-terra"
+MODEL_DISPLAY_NAME = "GPT-6.1 Terra"  # named in the client-facing methodology
 
 
 def _search_calls(response) -> int:

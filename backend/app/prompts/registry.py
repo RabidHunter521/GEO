@@ -52,7 +52,7 @@ REGISTRY: dict[str, dict[str, str]] = {
     "assessment_content_quality":  {"version": assessment.CONTENT_QUALITY_VERSION,  "model": MODEL_NARRATIVE},
     # Scan platforms — templated visibility queries, not a Claude prompt. "model"
     # is documentation-only; cost rows store the real per-call model from usage.
-    "scan_chatgpt":                {"version": SCAN_QUERY_VERSION,                 "model": "gpt-5-mini"},
+    "scan_chatgpt":                {"version": SCAN_QUERY_VERSION,                 "model": "gpt-6.1-terra"},
     "scan_perplexity":             {"version": SCAN_QUERY_VERSION,                 "model": "sonar"},
     "scan_gemini":                 {"version": SCAN_QUERY_VERSION,                 "model": "gemini-2.5-flash-lite"},
     "scan_claude":                 {"version": SCAN_QUERY_VERSION,                 "model": "claude-haiku-4-5-20251001"},

@@ -193,7 +193,7 @@ def test_expand_plans_produces_no_duplicate_sample_indices():
     # Within one platform dispatch, model_name is constant per call, so the
     # (tracked_query_id, model_name, sample_index) triple inherits this same
     # no-duplicate guarantee for any fixed model_name.
-    triples = [(k[0], "gpt-5-mini", k[1]) for k in keys]
+    triples = [(k[0], "gpt-6.1-terra", k[1]) for k in keys]
     assert len(triples) == len(set(triples))
 
 

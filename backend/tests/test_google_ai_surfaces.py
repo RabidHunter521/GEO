@@ -192,7 +192,7 @@ def test_llm_platform_rows_leave_answer_shown_unset():
 
     llm = MagicMock(platform="chatgpt")
     llm.query.return_value = PlatformResult(
-        text="Acme Dental is great.", model="gpt-5-mini", input_tokens=1, output_tokens=1,
+        text="Acme Dental is great.", model="gpt-6.1-terra", input_tokens=1, output_tokens=1,
     )
     rows, _, _ = _run_one(llm, [_sample()])
 
