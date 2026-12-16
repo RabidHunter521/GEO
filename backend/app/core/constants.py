@@ -269,6 +269,35 @@ PLAN_FEATURES: Final = {
         PLAN_FEATURE_CONTENT_PLAN: True,
     },
 }
+
+# ── Free AI visibility check (public lead magnet on seenby.my) ───────────────
+# A visitor enters their business and sees whether AI names them for a few
+# buyer questions, then is offered a call. CLAUDE.md §11 allows this as "a
+# public, rate-limited, budget-capped free audit teaser". The hard money caps
+# live in config (FREE_AUDIT_DAILY_LIMIT / FREE_AUDIT_DAILY_USD); these are the
+# fixed shapes of the check itself.
+FREE_AUDIT_SERVICE: Final = "free_audit"  # llm_call_logs.service for its spend
+# Gemini only by default: it is the cheapest grounded platform we query. Adding
+# "chatgpt" doubles the calls per check (and the cost cap should rise with it).
+FREE_AUDIT_PLATFORMS: Final = ("gemini",)
+# Fixed templates — visitor text only ever fills the slots, it never becomes
+# the prompt. Kept to discovery questions (the brand is not named), which is
+# what "is AI recommending you" actually means.
+FREE_AUDIT_QUESTION_TEMPLATES: Final = (
+    "Best {industry} in {location}",
+    "Most trusted {industry} in {location}",
+    "Top-rated {industry} in {location}",
+)
+# Bump when the templates above change, so cost rows show which set ran.
+FREE_AUDIT_QUESTIONS_VERSION: Final = "v1"
+# A repeat check for the same business inside this window returns the earlier
+# result instead of spending again.
+FREE_AUDIT_REUSE_DAYS: Final = 7
+FREE_AUDIT_STATUS_PENDING: Final = "pending"
+FREE_AUDIT_STATUS_RUNNING: Final = "running"
+FREE_AUDIT_STATUS_COMPLETED: Final = "completed"
+FREE_AUDIT_STATUS_FAILED: Final = "failed"
+FREE_AUDIT_COUNTRY: Final = "MY"
 PLATFORM_GEMINI: Final = "gemini"
 
 SCAN_PLATFORMS: Final = [

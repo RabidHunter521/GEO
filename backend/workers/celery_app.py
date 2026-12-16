@@ -13,6 +13,7 @@ celery_app = Celery(
         "workers.tasks.report_tasks",
         "workers.tasks.content_tasks",
         "workers.tasks.maintenance_tasks",
+        "workers.tasks.free_audit_tasks",
     ],
 )
 

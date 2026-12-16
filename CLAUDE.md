@@ -407,6 +407,10 @@ If asked to implement any of the following, stop and confirm with Faris first:
   actions on the existing share view are not a login and are allowed.
 - Self-serve signup or billing (Stripe). A public, rate-limited, budget-capped
   free audit teaser for lead generation is not self-serve signup and is allowed.
+  It lives at `POST/GET /api/v1/public/audit` (free_audit_service): off unless
+  `FREE_AUDIT_ENABLED`, fixed question templates, daily count and USD caps read
+  from the database (`FREE_AUDIT_DAILY_LIMIT`, `FREE_AUDIT_DAILY_USD`), and no
+  AI answer text, IP or email stored.
 - White-label / reseller features (including the per-workspace agency phase, §1)
 - Sub-daily scan frequency (e.g. twice-daily)
 

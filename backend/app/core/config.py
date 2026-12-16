@@ -89,6 +89,15 @@ class Settings(BaseSettings):
     # the breaker degrades to a no-op and never blocks a scan.
     CIRCUIT_BREAKER_THRESHOLD: int = 5
     CIRCUIT_BREAKER_COOLDOWN_SECONDS: int = 300
+    # ── Free AI visibility check (public, unauthenticated) ───────────────────
+    # Off unless switched on: while False both public routes return 404.
+    FREE_AUDIT_ENABLED: bool = False
+    # Hard caps, read from the database so they hold even when Redis (and with
+    # it the per-IP rate limit, which fails open) is down. Count = checks
+    # started per UTC day; USD = free-check spend per UTC day in llm_call_logs.
+    # Both also sit under BUDGET_GLOBAL_DAILY_USD.
+    FREE_AUDIT_DAILY_LIMIT: int = 20
+    FREE_AUDIT_DAILY_USD: float = 2.5
 
     @property
     def allowed_origins_list(self) -> list[str]:
