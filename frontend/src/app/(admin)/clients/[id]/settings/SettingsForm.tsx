@@ -44,6 +44,7 @@ import { industryOptions } from "@/lib/industries"
 import { IndustryPackCard } from "./IndustryPackCard"
 import { CustomQuestionsCard } from "./CustomQuestionsCard"
 import { BenchmarkOptOutCard } from "./BenchmarkOptOutCard"
+import { AutoScanCard } from "./AutoScanCard"
 import { WinNotificationsCard } from "./WinNotificationsCard"
 import { PRODUCT_LANGUAGE } from "@/lib/product-language"
 import { isValidWebsite } from "@/lib/utils"
@@ -472,6 +473,12 @@ export function SettingsForm({ client, competitors: initialCompetitors, contentR
 
       <Separator />
 
+      {/* Scheduled scans — saves on its own: it decides whether scans (and
+          their AI provider spend) start without anyone pressing a button. */}
+      <AutoScanCard client={client} />
+
+      <Separator />
+
       {/* Profile */}
       <section className="space-y-4">
         <div>
@@ -654,7 +661,7 @@ export function SettingsForm({ client, competitors: initialCompetitors, contentR
                   </button>
                 </PopoverTrigger>
                 <PopoverContent className="w-64 text-sm">
-                  How many days between recommended scans. The client card on the dashboard will flag a &quot;Scan due&quot; reminder when this period has passed since the last scan. Nothing auto-scans — all scans are triggered manually.
+                  How many days between recommended scans. The client card on the dashboard will flag a &quot;Scan due&quot; reminder when this period has passed since the last scan. If scheduled scans are switched on above, a scan also runs automatically once this period has passed.
                 </PopoverContent>
               </Popover>
             </div>

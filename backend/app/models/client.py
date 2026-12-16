@@ -60,11 +60,17 @@ class Client(Base):
     lead_to_customer_pct: Mapped[int] = mapped_column(
         Integer, default=20, server_default=text("20")
     )
-    # Admin review cadence in days; drives the "next scan due" reminder. Reminder only.
+    # Admin review cadence in days; drives the "next scan due" reminder and,
+    # when auto_scan_enabled is on, when the next scheduled scan runs.
     scan_cadence_days: Mapped[int] = mapped_column(
         Integer,
         default=DEFAULT_SCAN_CADENCE_DAYS,
         server_default=text(str(DEFAULT_SCAN_CADENCE_DAYS)),
+    )
+    # Scheduled scans (scheduled_scan_service). Off by default: no client is
+    # scanned automatically, or costs anything extra, until an admin turns it on.
+    auto_scan_enabled: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
     )
     # Platforms scanned for this client (subset of SCAN_PLATFORMS) — per-client cost control
     enabled_platforms: Mapped[list] = mapped_column(

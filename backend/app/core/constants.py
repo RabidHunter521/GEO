@@ -228,9 +228,21 @@ WHATSAPP_CLICK_DEDUPE_MINUTES: Final = 30
 # Hosts a tracked WhatsApp redirect may send a visitor to. The tracked link
 # never redirects anywhere else, so it cannot be used as an open redirect.
 WHATSAPP_REDIRECT_HOSTS: Final = ("wa.me", "api.whatsapp.com", "web.whatsapp.com")
-# Default review cadence — drives the "next scan due" reminder on /clients.
-# Reminder only; nothing auto-scans (MVP runs on-demand scans only).
+# Default review cadence — drives the "next scan due" reminder on /clients,
+# and, for clients with auto_scan_enabled, when the next scheduled scan runs.
 DEFAULT_SCAN_CADENCE_DAYS: Final = 30
+# Scheduled scans (CLAUDE.md §5). One beat run a day queues every due client,
+# spaced this far apart so their provider calls don't all land at once.
+# STAGGER x (MAX_PER_RUN - 1) stays under an hour on purpose: Redis redelivers
+# a countdown task still waiting after its 1-hour visibility timeout.
+AUTO_SCAN_STAGGER_SECONDS: Final = 300
+# Upper bound on scans one daily run queues; the rest wait for tomorrow's run
+# (oldest-due first).
+AUTO_SCAN_MAX_PER_RUN: Final = 12
+# A client is never auto-scanned if ANY scan (manual or scheduled, any status)
+# was triggered this recently — keeps a failed or just-run scan from being
+# re-fired, and guarantees no sub-daily cadence even if beat double-fires.
+AUTO_SCAN_MIN_GAP_HOURS: Final = 20
 PLATFORM_GEMINI: Final = "gemini"
 
 SCAN_PLATFORMS: Final = [
@@ -651,7 +663,7 @@ KNOWN_ACTIVITY_EVENT_TYPES: Final = frozenset({
     "misinformation_resolved", "page_audit_run", "report_generated",
     "report_sent", "review_snapshot_added", "roadmap_generated",
     "scan_blocked_budget", "scan_completed", "scan_failed",
-    "scan_platform_unavailable", "scan_questions_skipped",
+    "scan_platform_unavailable", "scan_questions_skipped", "scan_scheduled",
     "share_link_generated", "share_link_regenerated",
     "share_link_opened", "share_link_revoked", "site_audit_run", "toolkit_generated",
     "toolkit_verified", "traffic_updated", "truth_vault_seeded",
@@ -702,6 +714,7 @@ EVENT_TIERS: Final = {
     "win_notification_failed": EVENT_TIER_NOTABLE,
     # routine — the expected heartbeat
     "scan_completed": EVENT_TIER_ROUTINE,
+    "scan_scheduled": EVENT_TIER_ROUTINE,
     "digest_sent": EVENT_TIER_ROUTINE,
     "traffic_updated": EVENT_TIER_ROUTINE,
     "toolkit_generated": EVENT_TIER_ROUTINE,
@@ -721,6 +734,7 @@ DASHBOARD_CATEGORY_LABELS: Final = {
 
 EVENT_CATEGORIES: Final = {
     "scan_completed": "scans",
+    "scan_scheduled": "scans",
     "scan_failed": "scans",
     "scan_platform_unavailable": "scans",
     "scan_questions_skipped": "scans",
@@ -770,6 +784,7 @@ EVENT_CATEGORIES: Final = {
 # destination page shows the item within one scroll.
 EVENT_LINK_ROUTES: Final = {
     "scan_completed": "/scan",
+    "scan_scheduled": "/scan",
     "scan_failed": "/scan",
     "scan_platform_unavailable": "/scan",
     "scan_questions_skipped": "/scan",

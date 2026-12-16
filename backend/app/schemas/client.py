@@ -146,6 +146,7 @@ class ClientUpdate(BaseModel):
     benchmark_opt_out: bool | None = None
     # Email the client when a win is confirmed (win_notification_service).
     win_notifications_enabled: bool | None = None
+    auto_scan_enabled: bool | None = None
     # Control field, NOT a column. Switching an already-chosen pack changes which
     # queries a client is scanned on and resets benchmark comparability, so the
     # route refuses an unconfirmed switch. The route must pop this before its
@@ -251,6 +252,7 @@ class ClientResponse(BaseModel):
     industry_pack_version: str | None = None
     benchmark_opt_out: bool = False
     win_notifications_enabled: bool = False
+    auto_scan_enabled: bool = False
 
     model_config = {"from_attributes": True}
 
@@ -260,7 +262,7 @@ class ClientResponse(BaseModel):
         # A just-created, not-yet-flushed Client has no column default applied.
         return 0 if v is None else v
 
-    @field_validator("win_notifications_enabled", mode="before")
+    @field_validator("win_notifications_enabled", "auto_scan_enabled", mode="before")
     @classmethod
     def _unflushed_flag_is_false(cls, v):
         return False if v is None else v

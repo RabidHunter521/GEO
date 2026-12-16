@@ -44,6 +44,12 @@ celery_app.conf.update(
             "task": "workers.tasks.maintenance_tasks.run_data_retention",
             "schedule": crontab(hour=4, minute=0),
         },
+        # Scheduled scans: 18:00 UTC = 2 AM Malaysia time. Only clients with
+        # auto_scan_enabled whose cadence has passed are queued, staggered.
+        "scheduled-scans-daily-6pm-utc": {
+            "task": "workers.tasks.scan_tasks.run_scheduled_scans",
+            "schedule": crontab(hour=18, minute=0),
+        },
         "reap-stale-scans-every-15min": {
             "task": "workers.tasks.maintenance_tasks.run_stale_scan_reaper",
             "schedule": crontab(minute="*/15"),

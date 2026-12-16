@@ -172,6 +172,9 @@ number; weights unchanged.)
   path as a manual scan (thin Celery beat task, no second scan engine),
   respect `budget_service` + circuit breakers, stagger clients rather than
   firing all at once, and be switchable off per client. No sub-daily cadence.
+  Built as `services/scheduled_scan_service.py` + the daily
+  `run_scheduled_scans` beat (18:00 UTC = 2 AM MYT), behind
+  `clients.auto_scan_enabled` (off by default).
 
 Query categories:
 1. brand (direct brand name queries)
