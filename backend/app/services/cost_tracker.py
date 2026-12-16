@@ -37,7 +37,9 @@ _TOKEN_COST: dict[str, dict[str, float]] = {
     "claude-haiku-4-5-20251001": {"input": 1.00 / 1_000_000, "output": 5.00 / 1_000_000},
     "claude-sonnet-4-6":         {"input": 3.00 / 1_000_000, "output": 15.00 / 1_000_000},
     # ── Scan platforms ───────────────────────────────────────────────────────
-    "gpt-5-mini":                {"input": 0.25 / 1_000_000, "output": 2.00 / 1_000_000},
+    # gpt-5-mini ($0.25/$2.00) was shut down 2026-12-11. gpt-6.1-terra verified
+    # 2026-12-16 on developers.openai.com/api/docs/pricing (standard tier).
+    "gpt-6.1-terra":             {"input": 1.00 / 1_000_000, "output": 5.00 / 1_000_000},
     # Was $1.00 output — sonar bills $1 in / $2.50 out.
     "sonar":                     {"input": 1.00 / 1_000_000, "output": 2.50 / 1_000_000},
     "gemini-2.5-flash-lite":     {"input": 0.10 / 1_000_000, "output": 0.40 / 1_000_000},
@@ -59,7 +61,7 @@ _TOKEN_COST: dict[str, dict[str, float]] = {
 _SEARCH_COST: dict[str, float] = {
     "claude-haiku-4-5-20251001": 10.00 / 1_000,  # Anthropic web_search, per search
     "claude-sonnet-4-6":         10.00 / 1_000,
-    "gpt-5-mini":                10.00 / 1_000,  # OpenAI web_search, per tool call
+    "gpt-6.1-terra":             10.00 / 1_000,  # OpenAI web_search, per tool call (verified 2026-12-16)
     "sonar":                      5.00 / 1_000,  # Perplexity, per request
     "gemini-2.5-flash-lite":     35.00 / 1_000,  # Google Search grounding, per prompt
     # DataForSEO live endpoints, per request, verified 2026-10-02

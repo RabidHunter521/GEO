@@ -105,7 +105,7 @@ def test_chatgpt_query_returns_output_text_and_usage():
         result = client.query("Tell me about ACME Corp")
 
     assert result.text == "ACME via ChatGPT."
-    assert result.model == "gpt-5-mini"
+    assert result.model == "gpt-6.1-terra"
     assert result.input_tokens == 5
     assert result.output_tokens == 8
     tools = mock_client.responses.create.call_args.kwargs["tools"]
@@ -242,7 +242,7 @@ def _openai_response(annotations, *, extra_output=()):
     from openai.types.responses import Response
 
     return construct_type(type_=Response, value={
-        "id": "resp_1", "object": "response", "created_at": 0, "model": "gpt-5-mini",
+        "id": "resp_1", "object": "response", "created_at": 0, "model": "gpt-6.1-terra",
         "status": "completed", "parallel_tool_calls": True, "tool_choice": "auto",
         "tools": [],
         "output": [
