@@ -10,7 +10,7 @@ from datetime import date
 import structlog
 from sqlalchemy.orm import Session
 
-from app.core.constants import AI_REFERRER_DOMAINS
+from app.core.constants import AI_REFERRER_DOMAINS, GA4_SERVICE_ACCOUNT_ENV
 from app.models.ai_traffic_snapshot import AiTrafficSnapshot
 from app.models.client import Client
 
@@ -81,7 +81,7 @@ def _fetch_rows(property_id: str, months_back: int) -> list[tuple[str, str, int]
         )
         from google.oauth2 import service_account
 
-        creds_json = os.environ.get("GA4_SERVICE_ACCOUNT_JSON")
+        creds_json = os.environ.get(GA4_SERVICE_ACCOUNT_ENV)
         if not creds_json:
             raise Ga4SyncError("GA4_SERVICE_ACCOUNT_JSON is not configured")
         creds = service_account.Credentials.from_service_account_info(json.loads(creds_json))
@@ -143,4 +143,63 @@ def sync_client_traffic(client_id: uuid.UUID, db: Session, months_back: int = 2)
     db.commit()
     logger.info("ga4_sync_done", client_id=str(client_id),
                 synced=len(report.synced_periods), skipped=len(report.skipped_manual))
+    return report
+
+
+@dataclass
+class BulkSyncReport:
+    """What the daily sync did across every client, for logs and the task
+    result. Holds counts and client ids only, never GA4 rows."""
+    unconfigured: bool = False
+    synced: list[uuid.UUID] = field(default_factory=list)
+    failed: list[uuid.UUID] = field(default_factory=list)
+
+    def as_dict(self) -> dict:
+        return {
+            "unconfigured": self.unconfigured,
+            "synced": len(self.synced),
+            "failed": len(self.failed),
+        }
+
+
+def ga4_configured() -> bool:
+    return bool(os.environ.get(GA4_SERVICE_ACCOUNT_ENV))
+
+
+def clients_due_for_ga4_sync(db: Session) -> list[Client]:
+    """Active clients that have a GA4 property. Prospects are included: a
+    prospect who shared GA4 access should see AI visitors before they sign."""
+    return (
+        db.query(Client)
+        .filter(Client.archived_at.is_(None), Client.ga4_property_id.isnot(None),
+                Client.ga4_property_id != "")
+        .order_by(Client.created_at)
+        .all()
+    )
+
+
+def sync_all_clients_traffic(db: Session, sync=sync_client_traffic) -> BulkSyncReport:
+    """Daily beat body: run the same sync the admin button runs, once per
+    client with a GA4 property. One client's failure never stops the rest.
+    When the service account isn't set up at all, do nothing rather than log
+    one identical error per client."""
+    report = BulkSyncReport()
+    if not ga4_configured():
+        report.unconfigured = True
+        logger.warning("ga4_auto_sync_skipped", reason="service_account_not_configured")
+        return report
+    for client in clients_due_for_ga4_sync(db):
+        client_id = client.id
+        try:
+            result = sync(client_id, db)
+        except Exception as exc:  # never let one client end the run
+            db.rollback()
+            logger.error("ga4_auto_sync_client_crashed", client_id=str(client_id), error=str(exc))
+            report.failed.append(client_id)
+            continue
+        if result.error:
+            report.failed.append(client_id)
+        else:
+            report.synced.append(client_id)
+    logger.info("ga4_auto_sync_done", **report.as_dict())
     return report
