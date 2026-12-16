@@ -129,6 +129,7 @@ export function updateClient(
       | "ga4_property_id"
       | "benchmark_opt_out"
       | "win_notifications_enabled"
+      | "auto_scan_enabled"
       | "brand_aliases"
       | "buyer_term"
       | "custom_questions"

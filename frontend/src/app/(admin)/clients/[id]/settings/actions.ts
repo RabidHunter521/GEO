@@ -42,6 +42,7 @@ export async function updateClientAction(
     confirm_pack_change?: boolean
     benchmark_opt_out?: boolean
     win_notifications_enabled?: boolean
+    auto_scan_enabled?: boolean
   },
 ) {
   const client = await updateClient(id, data)

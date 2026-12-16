@@ -114,6 +114,9 @@ export interface Client {
   // Email the client when a win is confirmed ("ChatGPT now recommends you
   // for ..."). Off by default; wins are recorded either way.
   win_notifications_enabled: boolean
+  // Run a scan automatically every scan_cadence_days (daily check, at most
+  // once a day, under the same spend caps as a manual scan). Off by default.
+  auto_scan_enabled: boolean
 }
 
 export interface ShareTokenResponse {
