@@ -16,6 +16,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy import desc, or_
 
 from app.core.constants import (
+    PLAN_FEATURE_BENCHMARK,
+    PLAN_FEATURE_COMPETITORS,
+    PLAN_FEATURE_CONTENT_PLAN,
     PLATFORM_LABELS,
     CLIENT_VIEW_STALE_AFTER_DAYS,
     REMEDIATION_STATUS_LABELS,
@@ -24,6 +27,7 @@ from app.core.constants import (
 from app.core.database import get_db
 from app.core.rate_limit import rate_limit
 from app.models.client import Client
+from app.services.plan_service import plan_allows
 from app.models.competitor import Competitor
 from app.models.scan import Scan
 from app.models.scan_query_result import ScanQueryResult, has_answer
@@ -347,6 +351,24 @@ def require_non_prospect_share_client(
     return client
 
 
+def _require_plan_feature(feature: str):
+    """Share-link dependency for a surface the client's plan may switch off
+    (core.constants.PLAN_FEATURES). Not on the plan returns the same uniform
+    404 as a prospect, so the link reveals nothing about what it is missing."""
+
+    def dependency(client: Client = Depends(require_non_prospect_share_client)) -> Client:
+        if not plan_allows(client, feature):
+            raise HTTPException(status_code=404, detail="Not found")
+        return client
+
+    return dependency
+
+
+require_competitors_share_client = _require_plan_feature(PLAN_FEATURE_COMPETITORS)
+require_benchmark_share_client = _require_plan_feature(PLAN_FEATURE_BENCHMARK)
+require_content_plan_share_client = _require_plan_feature(PLAN_FEATURE_CONTENT_PLAN)
+
+
 def _view_headers(response: Response) -> None:
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["X-Robots-Tag"] = "noindex, nofollow"
@@ -410,7 +432,11 @@ def get_overview(
         .all()
     )
 
-    benchmark = compute_industry_benchmark(client, db)
+    benchmark = (
+        compute_industry_benchmark(client, db)
+        if plan_allows(client, PLAN_FEATURE_BENCHMARK)
+        else None
+    )
 
     latest_report = (
         db.query(Report)
@@ -639,7 +665,13 @@ def get_overview(
             latest_report.period_end.strftime("%B %Y") if latest_report else None
         ),
         has_our_work=has_toolkit or has_activity,
-        has_content_plan=has_roadmap or has_gaps or has_action_plan,
+        has_content_plan=(
+            (has_roadmap or has_gaps or has_action_plan)
+            and plan_allows(client, PLAN_FEATURE_CONTENT_PLAN)
+        ),
+        show_competitors=(
+            not client.is_prospect and plan_allows(client, PLAN_FEATURE_COMPETITORS)
+        ),
         traffic_value=traffic_value,
         has_progress=has_progress,
         has_reputation=has_reputation,
@@ -822,7 +854,7 @@ def get_work_log(
 
 @router.get("/action-plan", response_model=list[ClientViewActionPlanItem])
 def get_action_plan(
-    client: Client = Depends(require_non_prospect_share_client),
+    client: Client = Depends(require_content_plan_share_client),
     db: Session = Depends(get_db),
 ):
     actions = (
@@ -932,7 +964,7 @@ def get_scan(
 
 @router.get("/competitors", response_model=ClientViewCompetitors)
 def get_competitors(
-    client: Client = Depends(require_non_prospect_share_client),
+    client: Client = Depends(require_competitors_share_client),
     db: Session = Depends(get_db),
 ):
     intel = compute_competitor_intelligence(client.id, db)
@@ -982,7 +1014,7 @@ def get_competitors(
 
 @router.get("/competitors/trends", response_model=ClientViewCompetitorTrends)
 def get_competitor_trends(
-    client: Client = Depends(require_non_prospect_share_client),
+    client: Client = Depends(require_competitors_share_client),
     db: Session = Depends(get_db),
 ):
     trends = compute_competitor_trends(client.id, db)
@@ -1114,7 +1146,7 @@ def get_toolkit(
 
 @router.get("/roadmap", response_model=ClientViewRoadmap | None)
 def get_roadmap(
-    client: Client = Depends(require_non_prospect_share_client),
+    client: Client = Depends(require_content_plan_share_client),
     db: Session = Depends(get_db),
 ):
     roadmap = (
@@ -1151,7 +1183,7 @@ def get_roadmap(
 
 @router.get("/content-gaps", response_model=ClientViewContentGaps | None)
 def get_content_gaps(
-    client: Client = Depends(require_non_prospect_share_client),
+    client: Client = Depends(require_content_plan_share_client),
     db: Session = Depends(get_db),
 ):
     analysis = (
@@ -1238,7 +1270,7 @@ def get_business_impact(
 
 @router.get("/benchmarks", response_model=list[BenchmarkComparisonPublic])
 def get_benchmarks(
-    client: Client = Depends(require_non_prospect_share_client),
+    client: Client = Depends(require_benchmark_share_client),
     period_start: date | None = Query(default=None),
     period_end: date | None = Query(default=None),
     db: Session = Depends(get_db),

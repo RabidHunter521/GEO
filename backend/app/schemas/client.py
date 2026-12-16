@@ -147,6 +147,8 @@ class ClientUpdate(BaseModel):
     # Email the client when a win is confirmed (win_notification_service).
     win_notifications_enabled: bool | None = None
     auto_scan_enabled: bool | None = None
+    # "basic" | "executive", or null to clear (shows every client-view surface).
+    plan: Literal["basic", "executive"] | None = None
     # Control field, NOT a column. Switching an already-chosen pack changes which
     # queries a client is scanned on and resets benchmark comparability, so the
     # route refuses an unconfirmed switch. The route must pop this before its
@@ -253,6 +255,7 @@ class ClientResponse(BaseModel):
     benchmark_opt_out: bool = False
     win_notifications_enabled: bool = False
     auto_scan_enabled: bool = False
+    plan: str | None = None
 
     model_config = {"from_attributes": True}
 

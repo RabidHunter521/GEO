@@ -45,6 +45,7 @@ import { IndustryPackCard } from "./IndustryPackCard"
 import { CustomQuestionsCard } from "./CustomQuestionsCard"
 import { BenchmarkOptOutCard } from "./BenchmarkOptOutCard"
 import { AutoScanCard } from "./AutoScanCard"
+import { PlanCard } from "./PlanCard"
 import { WinNotificationsCard } from "./WinNotificationsCard"
 import { PRODUCT_LANGUAGE } from "@/lib/product-language"
 import { isValidWebsite } from "@/lib/utils"
@@ -476,6 +477,11 @@ export function SettingsForm({ client, competitors: initialCompetitors, contentR
       {/* Scheduled scans — saves on its own: it decides whether scans (and
           their AI provider spend) start without anyone pressing a button. */}
       <AutoScanCard client={client} />
+
+      <Separator />
+
+      {/* Plan — saves on its own: it changes what the share link shows. */}
+      <PlanCard client={client} />
 
       <Separator />
 

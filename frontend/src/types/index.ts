@@ -117,7 +117,12 @@ export interface Client {
   // Run a scan automatically every scan_cadence_days (daily check, at most
   // once a day, under the same spend caps as a manual scan). Off by default.
   auto_scan_enabled: boolean
+  // Service plan; decides which client-view surfaces the share link shows.
+  // null = not set, which shows everything.
+  plan: ClientPlan | null
 }
+
+export type ClientPlan = "basic" | "executive"
 
 export interface ShareTokenResponse {
   share_token: string
@@ -695,6 +700,8 @@ export interface ClientViewOverview {
   change_narrative_period: string | null
   has_our_work: boolean
   has_content_plan: boolean
+  /** False when the client's plan doesn't include competitor monitoring. */
+  show_competitors: boolean
   has_progress: boolean
   /** Whether the Reputation tab has an actual finding to show (not just locations). */
   has_reputation: boolean

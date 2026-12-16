@@ -206,6 +206,9 @@ class ClientViewOverview(BaseModel):
     # Whether deliverable tabs have any content yet — drives tab visibility.
     has_our_work: bool = False
     has_content_plan: bool = False
+    # False when the client's plan doesn't include competitor monitoring (or
+    # for prospects): the view hides its links and /competitors 404s.
+    show_competitors: bool = True
     # Whether the remediation loop has any tracked items (drives the progress card).
     has_progress: bool = False
     # Whether the Reputation tab has an actual FINDING to show — a reviewed

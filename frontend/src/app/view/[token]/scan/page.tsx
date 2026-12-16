@@ -83,7 +83,6 @@ export default async function ViewScanPage({
   const { token } = await params
   const [scan, overview] = await Promise.all([getViewScan(token), getViewOverview(token)])
   if (!scan) notFound()
-  const isProspect = overview?.profile.is_prospect ?? true
 
   if (scan.results.length === 0) {
     return (
@@ -160,7 +159,7 @@ export default async function ViewScanPage({
               yet part of your score.
             </p>
           )}
-          {!isProspect && (
+          {overview?.show_competitors && (
             <Link
               href={`/view/${token}/competitors`}
               className="mt-3 inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline"

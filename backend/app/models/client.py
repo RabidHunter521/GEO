@@ -72,6 +72,10 @@ class Client(Base):
     auto_scan_enabled: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default=text("false")
     )
+    # Service plan: "basic" | "executive" (CLIENT_PLANS), or None for not set.
+    # Decides which client-view surfaces the share link shows (PLAN_FEATURES);
+    # None shows everything, so existing clients are unchanged.
+    plan: Mapped[str | None] = mapped_column(String(20), nullable=True)
     # Platforms scanned for this client (subset of SCAN_PLATFORMS) — per-client cost control
     enabled_platforms: Mapped[list] = mapped_column(
         JSON,
