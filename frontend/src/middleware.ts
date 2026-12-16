@@ -64,6 +64,13 @@ export default auth((req) => {
     return proceed()
   }
 
+  // Free AI visibility check relay, called from the public website. The
+  // backend owns the on/off switch and every limit; the relay only answers
+  // the one allowed website origin.
+  if (req.nextUrl.pathname.startsWith("/hooks/free-check")) {
+    return proceed()
+  }
+
   // Invite / reset links: the one-time token in the URL is the credential and
   // the invitee has no account yet. Reachable signed in or not.
   if (req.nextUrl.pathname.startsWith("/auth/invite/")) {
