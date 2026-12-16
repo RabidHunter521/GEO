@@ -14,6 +14,7 @@ celery_app = Celery(
         "workers.tasks.content_tasks",
         "workers.tasks.maintenance_tasks",
         "workers.tasks.free_audit_tasks",
+        "workers.tasks.traffic_tasks",
     ],
 )
 
@@ -50,6 +51,13 @@ celery_app.conf.update(
         "scheduled-scans-daily-6pm-utc": {
             "task": "workers.tasks.scan_tasks.run_scheduled_scans",
             "schedule": crontab(hour=18, minute=0),
+        },
+        # GA4 AI-referral sync: 19:00 UTC = 3 AM Malaysia time, after the
+        # scheduled scans start. Re-pulls the current and previous month so
+        # last month's total settles once GA4 finishes processing it.
+        "ga4-traffic-sync-daily-7pm-utc": {
+            "task": "workers.tasks.traffic_tasks.sync_all_ga4_traffic",
+            "schedule": crontab(hour=19, minute=0),
         },
         "reap-stale-scans-every-15min": {
             "task": "workers.tasks.maintenance_tasks.run_stale_scan_reaper",

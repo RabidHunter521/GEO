@@ -188,6 +188,9 @@ MAX_SOURCE_FETCHES_PER_SCAN: Final = 150
 # Referrer domains classified as AI-sourced traffic (GA4 sync). Keys are
 # matched against sessionSource/pageReferrer hosts (subdomain-tolerant).
 # Extending this dict is the only change needed to track a new AI referrer.
+# Env var holding the GA4 service-account JSON used by every GA4 sync. Read
+# at call time, never copied into the database or logs.
+GA4_SERVICE_ACCOUNT_ENV: Final = "GA4_SERVICE_ACCOUNT_JSON"
 AI_REFERRER_DOMAINS: Final = {
     "chatgpt.com":          "ChatGPT",
     "chat.openai.com":      "ChatGPT",

@@ -974,8 +974,9 @@ export function SettingsForm({ client, competitors: initialCompetitors, contentR
           </div>
           <p className="text-xs text-muted-foreground">
             Grant Viewer access on the GA4 property to the SeenBy service
-            account first. Save the form after changing the property ID, then
-            sync. Months you typed by hand are never overwritten.
+            account first. Once saved, traffic syncs by itself every night
+            (3 AM Malaysia time); Sync traffic pulls it now. Months you typed by
+            hand are never overwritten.
           </p>
           {ga4Result && (
             <p className={`text-xs ${ga4Result.startsWith("Sync") && ga4Result.includes("failed") ? "text-destructive" : "text-muted-foreground"}`}>
