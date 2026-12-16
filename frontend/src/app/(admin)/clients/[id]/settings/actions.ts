@@ -3,7 +3,7 @@
 
 import { revalidatePath } from "next/cache"
 import { updateClient, upsertTrafficSnapshot, generateShareToken, revokeShareToken, uploadClientLogo, syncGa4Traffic, generateAssessment, acceptAssessment, getAssessmentStatus } from "@/lib/api"
-import type { AssessmentDimension, CustomQuestion, Platform } from "@/types"
+import type { AssessmentDimension, ClientPlan, CustomQuestion, Platform } from "@/types"
 
 export async function updateClientAction(
   id: string,
@@ -43,6 +43,7 @@ export async function updateClientAction(
     benchmark_opt_out?: boolean
     win_notifications_enabled?: boolean
     auto_scan_enabled?: boolean
+    plan?: ClientPlan | null
   },
 ) {
   const client = await updateClient(id, data)

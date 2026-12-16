@@ -402,7 +402,7 @@ export default async function ViewOverviewPage({
         <section className="reveal" style={{ animationDelay: "210ms" }}>
           <SectionHeading
             action={
-              !isProspect ? (
+              overview.show_competitors ? (
                 <Link
                   href={`/view/${token}/competitors`}
                   className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary hover:underline"

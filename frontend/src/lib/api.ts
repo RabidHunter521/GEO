@@ -130,6 +130,7 @@ export function updateClient(
       | "benchmark_opt_out"
       | "win_notifications_enabled"
       | "auto_scan_enabled"
+      | "plan"
       | "brand_aliases"
       | "buyer_term"
       | "custom_questions"

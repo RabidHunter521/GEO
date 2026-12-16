@@ -243,6 +243,32 @@ AUTO_SCAN_MAX_PER_RUN: Final = 12
 # was triggered this recently — keeps a failed or just-run scan from being
 # re-fired, and guarantees no sub-daily cadence even if beat double-fires.
 AUTO_SCAN_MIN_GAP_HOURS: Final = 20
+
+# Client plans (review move 17). The same names as the contract and seenby.my
+# pricing: Basic and Executive. A client with no plan set sees everything, so
+# existing clients are unchanged until an admin picks one.
+PLAN_BASIC: Final = "basic"
+PLAN_EXECUTIVE: Final = "executive"
+CLIENT_PLANS: Final = (PLAN_BASIC, PLAN_EXECUTIVE)
+# Client-view surfaces a plan can switch off. Enforced server-side in
+# api/v1/client_view.py (the endpoint 404s and the overview hides it).
+PLAN_FEATURE_COMPETITORS: Final = "competitors"  # /competitors, /competitors/trends
+PLAN_FEATURE_BENCHMARK: Final = "benchmark"  # industry standing, /benchmarks
+PLAN_FEATURE_CONTENT_PLAN: Final = "content_plan"  # Content Plan tab
+# Mapped from seenby.my/pricing: competitor monitoring is listed only under
+# Executive; content strategy is in both plans.
+PLAN_FEATURES: Final = {
+    PLAN_BASIC: {
+        PLAN_FEATURE_COMPETITORS: False,
+        PLAN_FEATURE_BENCHMARK: False,
+        PLAN_FEATURE_CONTENT_PLAN: True,
+    },
+    PLAN_EXECUTIVE: {
+        PLAN_FEATURE_COMPETITORS: True,
+        PLAN_FEATURE_BENCHMARK: True,
+        PLAN_FEATURE_CONTENT_PLAN: True,
+    },
+}
 PLATFORM_GEMINI: Final = "gemini"
 
 SCAN_PLATFORMS: Final = [

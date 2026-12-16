@@ -12,6 +12,7 @@ from app.core.constants import (
     BRAND_ALIAS_MIN_LENGTH,
     MAX_BRAND_ALIASES,
     SCAN_PLATFORMS,
+    CLIENT_PLANS,
     SCORED_PLATFORMS,
     DEFAULT_SCAN_CADENCE_DAYS,
     INDUSTRY_PACK_KEYS,
@@ -147,6 +148,8 @@ class ClientUpdate(BaseModel):
     # Email the client when a win is confirmed (win_notification_service).
     win_notifications_enabled: bool | None = None
     auto_scan_enabled: bool | None = None
+    # "basic" | "executive", or null to clear (shows every client-view surface).
+    plan: Literal["basic", "executive"] | None = None
     # Control field, NOT a column. Switching an already-chosen pack changes which
     # queries a client is scanned on and resets benchmark comparability, so the
     # route refuses an unconfirmed switch. The route must pop this before its
@@ -253,8 +256,16 @@ class ClientResponse(BaseModel):
     benchmark_opt_out: bool = False
     win_notifications_enabled: bool = False
     auto_scan_enabled: bool = False
+    plan: str | None = None
 
     model_config = {"from_attributes": True}
+
+    @field_validator("plan", mode="before")
+    @classmethod
+    def _known_plan_or_none(cls, v):
+        # Anything that is not a known plan reads as "not set", so a stray value
+        # written straight to the database can't break every client response.
+        return v if isinstance(v, str) and v in CLIENT_PLANS else None
 
     @field_validator("share_view_count", mode="before")
     @classmethod

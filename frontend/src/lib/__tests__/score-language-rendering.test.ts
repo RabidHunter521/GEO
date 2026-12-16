@@ -103,6 +103,7 @@ describe("rendered Growth Readiness language", () => {
       change_narrative_period: null,
       has_our_work: false,
       has_content_plan: false,
+      show_competitors: true,
       has_progress: false,
       has_work_log: false,
       improvements_last_30d: 0,
