@@ -52,6 +52,12 @@ def global_spend_today(db: Session) -> Decimal:
     return _sum(db, LlmCallLog.called_at >= start)
 
 
+def service_spend_today(service: str, db: Session) -> Decimal:
+    """Spend logged under one `service` name since the start of the UTC day."""
+    start = _now_naive().replace(hour=0, minute=0, second=0, microsecond=0)
+    return _sum(db, LlmCallLog.service == service, LlmCallLog.called_at >= start)
+
+
 def check_budget(client_id: uuid.UUID, db: Session) -> BudgetStatus:
     """Check both caps. Global is evaluated first (the broader protection)."""
     client_cap = settings.BUDGET_CLIENT_MONTHLY_USD

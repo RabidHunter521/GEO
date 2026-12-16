@@ -7,6 +7,7 @@ prompt version — making it easy to see whether a prompt change affected output
 quality or token usage.
 """
 from app.services.claude_client import MODEL, MODEL_NARRATIVE
+from app.core.constants import FREE_AUDIT_QUESTIONS_VERSION
 from app.services.query_builder import SCAN_QUERY_VERSION
 from app.prompts import (
     action_center,
@@ -58,6 +59,9 @@ REGISTRY: dict[str, dict[str, str]] = {
     "scan_claude":                 {"version": SCAN_QUERY_VERSION,                 "model": "claude-haiku-4-5-20251001"},
     "scan_google_aio":             {"version": SCAN_QUERY_VERSION,                 "model": "dataforseo-google-aio"},
     "scan_google_ai_mode":         {"version": SCAN_QUERY_VERSION,                 "model": "dataforseo-google-ai-mode"},
+    # Public free AI visibility check: the fixed question templates in
+    # constants.FREE_AUDIT_QUESTION_TEMPLATES, asked on FREE_AUDIT_PLATFORMS.
+    "free_audit":                  {"version": FREE_AUDIT_QUESTIONS_VERSION,       "model": "gemini-2.5-flash-lite"},
     # Sonnet: emits publish-ready copy for the client's live site (audit C1 shape).
     "citability_suggestions":      {"version": citability.SUGGESTIONS_VERSION,     "model": MODEL_NARRATIVE},
     "deliverable_faq_pack":        {"version": deliverables.FAQ_PACK_VERSION,        "model": MODEL_NARRATIVE},

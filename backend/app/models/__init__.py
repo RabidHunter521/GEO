@@ -28,6 +28,7 @@ from app.models.misinformation_finding import MisinformationFinding
 from app.models.workspace import Workspace
 from app.models.user import User, USER_ROLES
 from app.models.client_win import ClientWin
+from app.models.free_audit import FreeAudit
 
 # Load every model module, so the metadata is complete whenever this package is
 # imported. A ForeignKey to a table whose module nobody imported fails only when
@@ -65,4 +66,5 @@ __all__ = [
     "User",
     "USER_ROLES",
     "ClientWin",
+    "FreeAudit",
 ]
